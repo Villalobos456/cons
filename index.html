@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title> Constelación · Belencita</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--cosmos:#02000a;--violet:#7c3aed;--lilac:#c4b5fd;--rose:#fb7185;--gold:#fbbf24;--star:#f0f0ff;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Cormorant Garamond',serif;background:var(--cosmos);color:var(--star);overflow-x:hidden;}
+  canvas#constellation{position:fixed;inset:0;z-index:0;}
+
+  nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(2,0,10,0.92);backdrop-filter:blur(15px);border-bottom:1px solid rgba(124,58,237,0.3);padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;}
+  .nav-logo{font-family:'Dancing Script',cursive;font-size:1.5rem;color:var(--lilac);text-decoration:none;}
+  .nav-links{display:flex;gap:0.3rem;flex-wrap:wrap;justify-content:flex-end;}
+  .nav-links a{font-size:0.78rem;color:var(--star);text-decoration:none;padding:0.2rem 0.5rem;border-radius:20px;transition:all 0.3s;opacity:0.7;}
+  .nav-links a:hover{background:rgba(124,58,237,0.3);color:var(--lilac);opacity:1;}
+
+  .main{position:relative;z-index:1;padding-top:80px;}
+
+  .hero-const{text-align:center;padding:4rem 2rem 3rem;}
+  .hero-const h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,6vw,4.5rem);margin-bottom:0.5rem;}
+  .hero-const h1 span{color:var(--rose);font-style:italic;}
+  .hero-const p{font-style:italic;color:rgba(196,181,253,0.8);font-size:1.1rem;max-width:500px;margin:0 auto 1rem;}
+
+  /* INTERACTIVE CANVAS */
+  .const-canvas-wrap{
+    position:relative;
+    max-width:900px;margin:0 auto 3rem;
+    padding:0 1.5rem;
+  }
+  canvas#myConst{
+    width:100%;height:400px;
+    border:1px solid rgba(124,58,237,0.3);
+    border-radius:24px;
+    background:rgba(124,58,237,0.03);
+    cursor:crosshair;
+    display:block;
+  }
+  .const-instructions{
+    text-align:center;margin-top:1rem;
+    font-size:0.9rem;font-style:italic;color:rgba(196,181,253,0.6);
+  }
+  .const-btn{
+    display:inline-block;margin:0.5rem;
+    padding:0.5rem 1.5rem;
+    background:transparent;border:1px solid rgba(196,181,253,0.4);
+    border-radius:20px;color:var(--lilac);
+    font-family:'Cormorant Garamond',serif;font-size:0.9rem;
+    cursor:pointer;transition:all 0.3s;
+  }
+  .const-btn:hover{background:rgba(124,58,237,0.3);border-color:var(--lilac);}
+
+  /* OUR CONSTELLATION STORY */
+  .story-section{max-width:900px;margin:0 auto;padding:2rem 1.5rem 4rem;}
+  .story-section h2{font-family:'Playfair Display',serif;font-size:2rem;text-align:center;color:var(--lilac);margin-bottom:0.5rem;}
+  .story-section .sub{text-align:center;font-style:italic;color:rgba(196,181,253,0.6);margin-bottom:2.5rem;}
+
+  .star-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1.2rem;}
+  .star-card{
+    background:rgba(124,58,237,0.07);
+    border:1px solid rgba(124,58,237,0.25);
+    border-radius:20px;padding:1.8rem;
+    text-align:center;
+    transition:all 0.3s;
+    position:relative;
+    overflow:hidden;
+  }
+  .star-card::before{
+    content:'✦';position:absolute;top:-20px;right:-10px;
+    font-size:5rem;opacity:0.05;color:var(--gold);
+  }
+  .star-card:hover{border-color:var(--rose);transform:translateY(-5px);box-shadow:0 15px 30px rgba(251,113,133,0.15);}
+  .star-icon{font-size:2.5rem;display:block;margin-bottom:0.8rem;}
+  .star-name{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--lilac);margin-bottom:0.4rem;}
+  .star-desc{font-size:0.9rem;font-style:italic;color:rgba(240,240,255,0.65);line-height:1.6;}
+
+  /* ZODIAC/PERSONAL SECTION */
+  .personal-const{
+    background:linear-gradient(135deg,rgba(124,58,237,0.1),rgba(251,113,133,0.05));
+    border-radius:24px;margin:2rem 1.5rem;
+    padding:3rem;text-align:center;
+    max-width:700px;margin-left:auto;margin-right:auto;
+    border:1px solid rgba(124,58,237,0.2);
+  }
+  .personal-const h2{font-family:'Playfair Display',serif;font-size:1.8rem;color:var(--gold);margin-bottom:1.5rem;}
+  .const-poem{font-size:1.15rem;font-style:italic;color:var(--lilac);line-height:2.2;}
+  .const-poem .highlight{color:var(--rose);font-style:normal;font-weight:bold;}
+
+  footer{position:relative;z-index:1;background:linear-gradient(to top,#02000a,#07001a);border-top:1px solid rgba(124,58,237,0.2);color:rgba(196,181,253,0.7);text-align:center;padding:3rem 2rem;}
+  footer .f-heart{font-family:'Dancing Script',cursive;font-size:1.4rem;color:var(--rose);margin-bottom:0.5rem;}
+  footer p{font-style:italic;opacity:0.5;font-size:0.9rem;margin-top:0.4rem;}
+</style>
+</head>
+<body>
+<canvas id="constellation"></canvas>
+
+<div class="main">
+  <div class="hero-const">
+    <h1>Nuestra <span>Constelación</span></h1>
+    <p>Somos dos estrellas del mismo cielo, destinadas a brillar juntas </p>
+    <p style="font-size:0.9rem;color:rgba(196,181,253,0.5);margin-top:0.5rem;">Haz clic en el lienzo para crear tu propia constelación</p>
+  </div>
+
+  <div class="const-canvas-wrap">
+    <canvas id="myConst" width="860" height="400"></canvas>
+    <div class="const-instructions">
+      <button class="const-btn" onclick="clearConst()"> Limpiar</button>
+      <button class="const-btn" onclick="drawOurs()"> Nuestra Constelación</button>
+      <button class="const-btn" onclick="drawHeart()"> Corazón</button>
+    </div>
+  </div>
+
+  <div class="story-section">
+    <h2> Las Estrellas de Nuestra Historia</h2>
+    <p class="sub">Cada estrella tiene un nombre en nuestra historia</p>
+    <div class="star-cards">
+      <div class="star-card">
+        <span class="star-icon"></span>
+        <div class="star-name">Estrella del Primer Día</div>
+        <div class="star-desc">La que brilló cuando nos conocimos y supo antes que nosotros lo que pasaría.</div>
+      </div>
+      <div class="star-card">
+        <span class="star-icon"></span>
+        <div class="star-name">Estrella de la Risa</div>
+        <div class="star-desc">La que se ilumina cada vez que nos reímos juntos. Debe ser la más brillante del cielo.</div>
+      </div>
+      <div class="star-card">
+        <span class="star-icon"></span>
+        <div class="star-name">Estrella del Primer "Te Amo"</div>
+        <div class="star-desc">La que explotó de luz el día que por primera vez dijimos lo que sentíamos.</div>
+      </div>
+      <div class="star-card">
+        <span class="star-icon"></span>
+        <div class="star-name">Estrella de los Abrazos</div>
+        <div class="star-desc">Cálida y cercana. Brilla más en los momentos en que más te necesito cerca.</div>
+      </div>
+      <div class="star-card">
+        <span class="star-icon"></span>
+        <div class="star-name">Estrella Cadente</div>
+        <div class="star-desc">Cada vez que veo una estrella fugaz, el único deseo que pido es más tiempo contigo.</div>
+      </div>
+      <div class="star-card">
+        <span class="star-icon"></span>
+        <div class="star-name">Supernova del Amor</div>
+        <div class="star-desc">Tú. Belencita. La explosión más hermosa y brillante de todo el universo conocido.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="personal-const">
+    <h2> Poema de Estrellas</h2>
+    <div class="const-poem">
+      Si el universo tiene millones de estrellas,<br>
+      yo solo necesito <span class="highlight">una</span>:<br>
+      la que tiene tu nombre,<br>
+      <span class="highlight">Nicole Belén</span>,<br>
+      la que siempre encuentro<br>
+      sin importar cuán oscuro esté el cielo.<br><br>
+      Somos dos constelaciones<br>
+      que decidieron <span class="highlight">brillar juntas</span><br>
+      para toda la eternidad.
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="f-heart"> Eres mi estrella favorita del universo entero, Belencita ✨</div>
+  <p>Y siempre te encontraré sin importar cuántas estrellas haya en el cielo.</p>
+  <p style="margin-top:1.5rem;font-size:0.8rem">Hecho con amor infinito · Nicole Belén · 2 años ✨</p>
+</footer>
+
+<script>
+// Background star canvas
+const bgCanvas = document.getElementById('constellation');
+const bgCtx = bgCanvas.getContext('2d');
+bgCanvas.width = window.innerWidth; bgCanvas.height = window.innerHeight;
+window.addEventListener('resize',()=>{bgCanvas.width=window.innerWidth;bgCanvas.height=window.innerHeight;});
+const bgStars = Array.from({length:250},()=>({x:Math.random()*bgCanvas.width,y:Math.random()*bgCanvas.height,r:Math.random()*1.5+0.3,a:Math.random(),s:Math.random()*0.008+0.003}));
+function animBg(){bgCtx.clearRect(0,0,bgCanvas.width,bgCanvas.height);bgStars.forEach(s=>{s.a+=s.s;bgCtx.beginPath();bgCtx.arc(s.x,s.y,s.r,0,Math.PI*2);bgCtx.fillStyle=`rgba(240,240,255,${Math.abs(Math.sin(s.a))})`;bgCtx.fill();});requestAnimationFrame(animBg);}
+animBg();
+
+// Interactive constellation canvas
+const c = document.getElementById('myConst');
+const ctx = c.getContext('2d');
+c.width = c.offsetWidth; c.height = 400;
+let points = [];
+let isDrawingLine = false;
+
+function drawPoint(x,y,label=''){
+  ctx.beginPath();
+  ctx.arc(x,y,5,0,Math.PI*2);
+  ctx.fillStyle='#fbbf24';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(x,y,9,0,Math.PI*2);
+  ctx.strokeStyle='rgba(251,191,36,0.4)';
+  ctx.lineWidth=1;
+  ctx.stroke();
+  // Glow
+  const grd=ctx.createRadialGradient(x,y,0,x,y,20);
+  grd.addColorStop(0,'rgba(251,191,36,0.3)');
+  grd.addColorStop(1,'rgba(251,191,36,0)');
+  ctx.beginPath();ctx.arc(x,y,20,0,Math.PI*2);
+  ctx.fillStyle=grd;ctx.fill();
+  if(label){ctx.fillStyle='rgba(196,181,253,0.8)';ctx.font='12px Cormorant Garamond';ctx.fillText(label,x+12,y-8);}
+}
+
+function drawLine(x1,y1,x2,y2){
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);
+  ctx.strokeStyle='rgba(196,181,253,0.35)';ctx.lineWidth=1;ctx.stroke();
+}
+
+c.addEventListener('click',(e)=>{
+  const rect=c.getBoundingClientRect();
+  const x=(e.clientX-rect.left)*(c.width/rect.width);
+  const y=(e.clientY-rect.top)*(c.height/rect.height);
+  if(points.length>0){drawLine(points[points.length-1].x,points[points.length-1].y,x,y);}
+  points.push({x,y});
+  drawPoint(x,y);
+});
+
+function clearConst(){ctx.clearRect(0,0,c.width,c.height);points=[];}
+
+function drawOurs(){
+  clearConst();
+  const pts=[
+    {x:c.width*0.2,y:c.height*0.3,l:'Tú ✨'},
+    {x:c.width*0.35,y:c.height*0.5,l:'Nuestro amor 💕'},
+    {x:c.width*0.5,y:c.height*0.25,l:''},
+    {x:c.width*0.65,y:c.height*0.55,l:'Juntos 🌟'},
+    {x:c.width*0.8,y:c.height*0.3,l:'Yo ⭐'},
+    {x:c.width*0.5,y:c.height*0.7,l:'Para siempre 💞'},
+    {x:c.width*0.2,y:c.height*0.3,l:''},
+  ];
+  for(let i=0;i<pts.length;i++){
+    if(i>0)drawLine(pts[i-1].x,pts[i-1].y,pts[i].x,pts[i].y);
+    drawPoint(pts[i].x,pts[i].y,pts[i].l);
+  }
+  points=pts;
+}
+
+function drawHeart(){
+  clearConst();
+  const cx=c.width/2,cy=c.height/2,size=100;
+  const heartPts=[];
+  for(let t=0;t<=Math.PI*2;t+=0.15){
+    const x=cx+size*(16*Math.pow(Math.sin(t),3))/16;
+    const y=cy-size*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/16;
+    heartPts.push({x,y});
+  }
+  for(let i=0;i<heartPts.length;i++){
+    if(i>0)drawLine(heartPts[i-1].x,heartPts[i-1].y,heartPts[i].x,heartPts[i].y);
+    if(i%3===0)drawPoint(heartPts[i].x,heartPts[i].y);
+  }
+  ctx.fillStyle='rgba(251,113,133,0.15)';
+  ctx.fillText('💕 Belencita 💕',cx-40,cy);
+}
+
+drawOurs();
+</script>
+</body>
+</html>
